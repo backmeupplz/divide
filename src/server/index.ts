@@ -275,8 +275,9 @@ export function start(opts: Options = {}) {
       if (path === '/health') return new Response('ok')
       if (path === '/.well-known/farcaster.json') return json(manifest(base))
       if (path === '/api/lobby' && req.method === 'POST') {
-        // the proxy appends the address it saw, so the last forwarded entry is the real client
-        const ip = req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || srv.requestIP(req)?.address || '?'
+        // Tugport always overwrites X-Real-IP with the client it resolved: the visitor, also behind
+        // Cloudflare (a trusted proxy), whose edge is the last X-Forwarded-For entry
+        const ip = req.headers.get('x-real-ip')?.trim() || srv.requestIP(req)?.address || '?'
         const now = Date.now()
         const c = created.get(ip)
         if (c && now - c.start < 60_000) {

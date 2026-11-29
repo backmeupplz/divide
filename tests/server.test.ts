@@ -77,9 +77,10 @@ describe('http', () => {
   })
 
   test('lobby creation is rate limited per address', async () => {
-    const post = () => fetch(`${base}/api/lobby`, { method: 'POST', headers: { 'x-forwarded-for': '203.0.113.7' } })
+    // a made-up X-Forwarded-For (Cloudflare's edge comes last in it) doesn't split the limit
+    const post = (i: number) => fetch(`${base}/api/lobby`, { method: 'POST', headers: { 'x-real-ip': '203.0.113.7', 'x-forwarded-for': `198.51.100.${i}` } })
     const codes = []
-    for (let i = 0; i < 8; i++) codes.push((await post()).status)
+    for (let i = 0; i < 8; i++) codes.push((await post(i)).status)
     expect(codes.slice(0, 6)).toEqual([200, 200, 200, 200, 200, 200])
     expect(codes.slice(6)).toEqual([429, 429])
   })
