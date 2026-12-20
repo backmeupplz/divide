@@ -20,7 +20,10 @@
           var m = document.querySelector('#boot .boot-msg'), b = document.querySelector('#boot .boot-bar')
           if (!m || !document.getElementById('boot') || m.textContent.indexOf('Joining') < 0) return
           if (b) b.style.display = 'none'
-          m.innerHTML = '<b style="display:block;color:#fff;font-size:17px;margin-bottom:6px">The game could not start</b>Try reloading, or open it in an up-to-date browser with JavaScript and WebGL on.'
+          m.innerHTML = '<b style="display:block;color:#fff;font-size:17px;margin-bottom:6px">The game could not start</b>Try reloading, or open it in an up-to-date browser with JavaScript and WebGL on.<br><br>Still stuck? Write to <a style="color:#5ff4ff" target="_blank" rel="noopener">support@borodutch.com</a>.'
+          // the feedback email (src/client/feedback.ts), with the raw user agent: the game's own code may not have run
+          var enc = function (s) { return encodeURIComponent(s).replace(/[!'()*]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase() }) }
+          m.querySelector('a').href = 'mailto:support@borodutch.com?subject=' + enc('Divide feedback (Web)') + '&body=' + enc('\r\n\r\n--\r\nApp: The Network Divide Web\r\nSystem: ' + navigator.userAgent + '\r\nLanguage: ' + navigator.language + '\r\n')
         }, 30000)
       </script>
       <style>@keyframes bootslide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}#boot .boot-bar i.known{animation:none}</style>

@@ -63,3 +63,11 @@ export function buzz(kind: 'light' | 'heavy' | 'success' | 'error') {
   const p = kind === 'success' || kind === 'error' ? h.notificationOccurred(kind) : h.impactOccurred(kind === 'light' ? 'light' : 'heavy')
   p.catch(() => {})
 }
+
+/** opens a mailto: link, through the Farcaster client in the mini app (its frame may not open links itself), else in a
+ *  new tab so a web mail handler such as Gmail never replaces the game. Whether it opened or not, the caller's Copy
+ *  toast covers it (a window.open after a refusal would be popup-blocked anyway). */
+export function openMail(url: string) {
+  if (fc.inMiniApp) sdk.actions.openUrl(url).catch(() => {})
+  else window.open(url, '_blank', 'noopener')
+}

@@ -4,7 +4,8 @@ import { FACTIONS, GAME_NAME, emblemSvg, faction } from '../shared/factions'
 import { FONT, wordmark, wordmarkHeight } from '../shared/keyart'
 import { planet } from '../shared/planet'
 import { FLAG_BOT, packTile, type Battle, type ClientMsg, type ServerMsg, type Standing } from '../shared/protocol'
-import { authToken, buzz, cast, fc, initFarcaster, ready } from './fc'
+import { authToken, buzz, cast, fc, initFarcaster, openMail, ready } from './fc'
+import { SUPPORT, browserName, feedbackMail } from './feedback'
 import { Input } from './input'
 import { Net } from './net'
 import { Scene, loadEarth } from './scene'
@@ -22,7 +23,7 @@ function fatal(title: string, body: string) {
   const msg = boot?.querySelector<HTMLElement>('.boot-msg')
   if (msg) {
     msg.style.cssText = 'max-width:min(88vw,420px);text-align:center;color:#d4d8ee'
-    msg.innerHTML = `<b style="display:block;color:#fff;font-size:17px;margin-bottom:6px">${title}</b>${body}`
+    msg.innerHTML = `<b style="display:block;color:#fff;font-size:17px;margin-bottom:6px">${title}</b>${body}<br><br>${mailLink()}`
   }
 }
 
@@ -93,6 +94,30 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const pct = (n: number, total: number) => (total ? (n / total) * 100 : 0)
 const serverNow = () => Date.now() - game.skew
 
+/** *Send feedback…*. A page can't tell whether a mail app took the link, so a toast always offers the address and
+ *  details to copy instead. */
+function mail() {
+  return feedbackMail({ platform: fc.inMiniApp ? 'Farcaster' : 'Web', os: browserName(navigator.userAgent), language: navigator.language })
+}
+function feedback() {
+  const f = mail()
+  openMail(f.url)
+  toast('No email opened? Copy the address and details, then paste them into an email.', '', {
+    label: 'Copy',
+    run: () =>
+      // called inside the tap (Safari refuses it later), in a promise so a browser without the clipboard API gets the address too
+      new Promise<void>((r) => r(navigator.clipboard.writeText(f.text))).then(
+        () => toast(`Copied. Send them to ${SUPPORT}.`),
+        // up long enough to read and select the address by hand
+        () => toast(`Write to ${SUPPORT}.`, '', undefined, true),
+      ),
+  })
+}
+/** for the screens where the game can't start: a plain link, with the address in sight for when no mail app opens it */
+function mailLink() {
+  return `Still stuck? Write to <a href="${mail().url}" target="_blank" rel="noopener" style="color:#5ff4ff">${SUPPORT}</a>.`
+}
+
 // ---------- attract mode: a slowly turning planet behind the menu ----------
 
 function attract() {
@@ -162,6 +187,7 @@ function howSheet() {
         <li><b>Hold the most.</b> After four minutes the side holding more of the Earth wins the round.</li>
       </ol>
       <div class="muted">Steer by dragging anywhere (phone), pointing with the mouse, or WASD / arrow keys. Pinch or scroll to zoom.</div>
+      <button class="ghost send-feedback">Send feedback…</button>
       <div class="credits muted">Music: <a href="https://opengameart.org/content/mist-city" target="_blank" rel="noopener">“Mist City” by Section7</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Earth imagery: NASA Blue Marble and Earth at Night (public domain).</div>
     </div>
   </div>`
@@ -215,10 +241,12 @@ function menu() {
       <nav class="tools">
         ${lobby ? '<button class="ghost leave">Back to the big war</button>' : '<button class="ghost new-lobby">Private lobby</button>'}
         <button class="ghost how-toggle">How to play</button>
+        <button class="ghost feedback">Feedback</button>
         <button class="ghost icon sound-toggle" aria-label="Sound">${soundIcon()}</button>
       </nav>
     </section>
     ${howSheet()}
+    <div class="toasts"></div>
   </div>`
   const cta = ui.querySelector<HTMLElement>('.play')!
   ui.querySelectorAll<HTMLElement>('[data-faction]').forEach((b) =>
@@ -255,6 +283,8 @@ function menu() {
   const sheet = ui.querySelector('.sheet')!
   tap('.how-toggle', () => sheet.classList.remove('hidden'))
   tap('.close-how', () => sheet.classList.add('hidden'))
+  tap('.feedback', feedback)
+  tap('.send-feedback', feedback)
   sheet.addEventListener('click', (e) => e.target === sheet && sheet.classList.add('hidden'))
   const st = ui.querySelector<HTMLElement>('.sound-toggle')!
   st.addEventListener('click', () => {
@@ -527,14 +557,28 @@ function endScreen() {
 }
 
 let toastN = 0
-function toast(text: string, kind: 'good' | 'bad' | '' = '') {
+/** `action` adds a button; `long` (any toast with one) keeps it up 9 s and lets its text be selected */
+function toast(text: string, kind: 'good' | 'bad' | '' = '', action?: { label: string; run: () => void }, long = !!action) {
   const box = ui.querySelector('.toasts') ?? ui
   const t = document.createElement('div')
   t.className = `toast ${kind}`
   t.textContent = text
+  const ms = long ? 9000 : 2200
+  if (long) {
+    // pressing Feedback again replaces its toast instead of stacking another
+    box.querySelectorAll('.toast.act').forEach((x) => x.remove())
+    t.classList.add('act')
+    t.style.animationDuration = `${ms}ms`
+  }
+  if (action) {
+    const b = document.createElement('button')
+    b.textContent = action.label
+    b.addEventListener('click', () => (t.remove(), action.run()))
+    t.append(' ', b)
+  }
   box.appendChild(t)
   const n = ++toastN
-  setTimeout(() => t.remove(), 2200)
+  setTimeout(() => t.remove(), ms)
   while (box.querySelectorAll('.toast').length > 3 && n) box.querySelector('.toast')?.remove()
 }
 

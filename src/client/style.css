@@ -128,8 +128,10 @@ button.ghost.icon { padding: 8px 10px; display: flex; align-items: center; }
 .rowp { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
 .rowp.you { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 6px; color: var(--muted); }
 .mebar { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(12px + var(--safe-bottom)); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 13px; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis; }
-.toasts { position: absolute; left: 0; right: 0; top: calc(64px + var(--safe-top)); display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.toast { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 700; animation: pop 2.2s forwards; }
+.toasts { position: fixed; z-index: 6; pointer-events: none; left: 0; right: 0; top: calc(64px + var(--safe-top)); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.toast { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 700; animation: pop 2.2s forwards; max-width: min(92vw, 520px); text-align: center; }
+.toast.act { border-radius: 16px; pointer-events: auto; user-select: text; -webkit-user-select: text; }
+.toast button { margin-left: 8px; padding: 3px 12px; font-size: 13px; font-weight: 700; }
 .toast.good { color: #6ee7b7; }
 .toast.bad { color: #fca5a5; }
 @keyframes pop { 0% { opacity: 0; transform: translateY(-6px) scale(0.95); } 10% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }

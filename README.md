@@ -15,6 +15,7 @@ Rounds last four minutes. As the clock runs down, the planet cracks open along t
 - **Private lobbies.** Create a lobby, cast the invite, and everyone who opens it lands in the same match. A lobby nobody joins expires after 30 minutes, and one whose match has gone quiet stays joinable for six hours; after that its link says the lobby has ended. Only the big war and lobbies the server issued can be joined, and each address can create six lobbies a minute.
 - **Sharing.** Cast your result ("I captured 12.4% of the network for Quilibrium") or a lobby invite. Both links unfurl as mini app embeds with a live image of the battle or lobby.
 - **Controls.** Drag anywhere on a touch screen (a joystick appears under your finger), point with the mouse, or use WASD or the arrow keys. Pinch or scroll to zoom.
+- **Feedback.** *Feedback* under the menu, and *Send feedback…* in How to play, opens an email to support@borodutch.com with the browser, system and language filled in (never your fid, name or lobby). A page can't tell whether a mail app opened it, so a toast offers to copy the address and those details instead. The screens shown when the game can't start link the same email.
 
 ## The factions
 
