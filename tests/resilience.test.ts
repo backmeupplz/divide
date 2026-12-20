@@ -1,10 +1,14 @@
-import { expect, test } from 'bun:test'
+import { expect, setDefaultTimeout, test } from 'bun:test'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { openStore } from '../src/server/db'
 import { start } from '../src/server/index'
 import type { ServerMsg } from '../src/shared/protocol'
+
+// These start real servers and render PNGs: on a loaded build host (the Docker build runs bun test) they
+// can take well over bun's 5 s default, so give them, and the waits below, plenty of room.
+setDefaultTimeout(60_000)
 
 function setup() {
   const dir = mkdtempSync(join(tmpdir(), 'divide-res-'))
@@ -14,7 +18,7 @@ function setup() {
   return { dist, dataDir: join(dir, 'data') }
 }
 
-const until = async (f: () => boolean, ms = 4000) => {
+const until = async (f: () => boolean, ms = 20_000) => {
   const end = Date.now() + ms
   while (!f() && Date.now() < end) await Bun.sleep(20)
   return f()

@@ -1,10 +1,14 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { privateAddress, start } from '../src/server/index'
 import { MSG_SNAPSHOT, MSG_TICK, decodeSnapshot, decodeTick, type ServerMsg } from '../src/shared/protocol'
 import { planet } from '../src/shared/planet'
+
+// These start real servers and render PNGs: on a loaded build host (the Docker build runs bun test) they
+// can take well over bun's 5 s default, so give them, and the waits below, plenty of room.
+setDefaultTimeout(60_000)
 
 let srv: ReturnType<typeof start>
 let base = ''
@@ -136,7 +140,7 @@ function connect(room: string, join: object): Promise<Conn> {
 
 const lobby = async () => ((await (await fetch(`${base}/api/lobby`, { method: 'POST' })).json()) as { id: string }).id
 
-const until = async (f: () => boolean, ms = 4000) => {
+const until = async (f: () => boolean, ms = 20_000) => {
   const end = Date.now() + ms
   while (!f() && Date.now() < end) await Bun.sleep(20)
   return f()
@@ -172,8 +176,10 @@ describe('websocket', () => {
     expect(room.humans).toBe(3)
     expect(room.players.size).toBe(12)
     // steering is accepted
-    a.ws.send(JSON.stringify({ t: 'dir', x: 1, y: 0, z: 0 }))
-    expect(await until(() => a.msgs.some((m) => m.t === 'score'), 2500)).toBe(true)
+    const pa = room.players.get(wa.you)!
+    a.ws.send(JSON.stringify({ t: 'dir', x: 0, y: 3, z: 4 }))
+    expect(await until(() => pa.dx === 0 && pa.dy === 0.6 && pa.dz === 0.8)).toBe(true)
+    expect(await until(() => a.msgs.some((m) => m.t === 'score'))).toBe(true)
     for (const x of [a, b, c]) x.ws.close()
     expect(await until(() => room.humans === 0)).toBe(true)
     expect(room.players.size).toBe(12)

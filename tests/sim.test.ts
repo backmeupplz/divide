@@ -1,8 +1,11 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { nearest, nearestFrom, planet } from '../src/shared/planet'
 import { decodeSnapshot, decodeTick, encodeSnapshot, encodeTick, packTile, tileOwner, tileTrail, writeTileDiff } from '../src/shared/protocol'
 import { MIN_POPULATION, ROUND_MS, Room, VIEW_ANGLE, VIEW_MAX, type Client } from '../src/server/room'
 import { TICK_HZ } from '../src/shared/protocol'
+
+// CPU-heavy: on a loaded build host (the Docker build runs bun test) this can take well over bun's 5 s default.
+setDefaultTimeout(60_000)
 
 function rng(seed: number) {
   return () => {
